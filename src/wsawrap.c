@@ -37,6 +37,9 @@ int WINAPI DllMain(HINSTANCE hInst, DWORD fdReas, PVOID pvRes) {
 	switch(fdReas) {
 
 		case DLL_PROCESS_ATTACH:
+			
+			stdwsa = (WSAWRAPPER*)malloc(sizeof(WSAWRAPPER));
+
 			stdwsa->error_code = 0;
 
 			// Checking if it's Win32s
@@ -51,10 +54,12 @@ int WINAPI DllMain(HINSTANCE hInst, DWORD fdReas, PVOID pvRes) {
 			}
 
 			wsawrap_init();
+			
 			break;
 
 		case DLL_PROCESS_DETACH:
 			wsawrap_close();
+			wsawrap_free();
 			WSACleanup();
 
 			if(!stdwsa->is_win32s) {
@@ -89,8 +94,6 @@ void wsawrap_debug(cbool value) {
 cbool wsawrap_init() {
 
 	WSADATA wsadata;
-
-	stdwsa = (WSAWRAPPER*)malloc(sizeof(WSAWRAPPER));
 
 	if(FAILED(WSAStartup(MAKEWORD(1,1), &wsadata))) {
 		if(stdwsa->debug) {
