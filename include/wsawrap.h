@@ -13,23 +13,49 @@
 //  Source code: https://github.com/tinelix/WSAWrapper
 
 
+#ifndef _WSAWRAP_WSAWRAP_H
+#define _WSAWRAP_WSAWRAP_H
+
 #define EXPORT extern "C" __declspec (dllexport)
 
-struct NetworkStatistics {
-	int packets_read;
-	int packets_sent;
-	int total_bytes_sent;
-	int total_bytes_read;
-} NetworkStats;
+#include <stdio.h>
+#include <windows.h>
+#include "utils/c_exts.h"
+#include "wsaconn.h"
+#include "netstats.h"
 
-EXPORT void CALLBACK EnableDebugging(BOOL value);
-EXPORT BOOL CALLBACK InitializeWinSock();
-EXPORT BOOL CALLBACK EnableCustomAsyncMessages(HWND hWnd, int message, int nStatus);
-EXPORT BOOL CALLBACK EnableAsyncMessages(HWND hWnd);
-EXPORT int CALLBACK GetWSAError();
-EXPORT BOOL CALLBACK CreateConnection(char* address, int port);
-EXPORT int CALLBACK CreateAsyncConnection(char* address, int port, int part, int message, HWND hWnd);
-EXPORT BOOL CALLBACK SendData(char* buff);
-EXPORT char* CALLBACK GetInputBuffer(SOCKET s);
-EXPORT struct NetworkStatistics GetNetworkStatistics();
-EXPORT void CALLBACK CloseConnection();
+typedef struct wsawsapper {
+	int error_code;
+	cbool is_win32s;
+	cbool debug;
+	int active_conns;
+} WSAWRAPPER;
+
+#ifdef WSAWRAP_LIB
+	extern WSAWRAPPER stdwsa;
+#else
+	#ifdef WIN32
+		__declspec(dllimport) WSAWRAPPER* stdwsa;
+	#endif
+#endif
+
+void   wsawrap_debug(cbool value);
+cbool  wsawrap_init();
+cbool  wsawrap_bind_hwnd(HWND hWnd, int message, int nStatus);
+cbool  wsawrap_bind_hwnd2(HWND hWnd);
+int    wsawrap_get_wsa_error();
+
+cbool  wsawrap_create(char* address, int port);
+int    wsawrap_create_async(
+			char* address, int port, 
+			int part, int message, 
+			HWND hWnd
+	   );
+
+cbool  wsawrap_send_raw_in(char* buff);
+cbool  wsawrap_get_raw_out();
+int    wsawrap_get_netstats(WSAWRAP_NETSTATS* stats);
+void   wsawrap_close();
+void   wsawrap_free();
+
+#endif

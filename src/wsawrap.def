@@ -1,13 +1,14 @@
-LIBRARY					"WSAWrapper"
-DESCRIPTION				"Winsock Wrapper"
+LIBRARY					"WSAWrapper"	
 
 EXPORTS
-EnableDebugging         @14
-EnableAsyncMessages     @15
-GetWSAError             @16
-CreateConnection        @17
-CreateAsyncConnection   @18
-SendData                @19
-GetInputBuffer          @20
-GetNetworkStatistics    @21
-CloseConnection         @22
+	wsawrap_debug
+	wsawrap_init
+	wsawrap_bind_hwnd
+	wsawrap_get_wsa_error
+	wsawrap_create
+	wsawrap_create_async
+	wsawrap_send_raw_in
+	wsawrap_get_netstats
+	wsawrap_close
+	stdwsa
+	stdwsa_conn
